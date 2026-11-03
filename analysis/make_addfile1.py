@@ -65,7 +65,8 @@ doc.add_page_break()
 
 # ---- S6 eICU excluded early transfers
 title('Table S3. eICU-CRD patients excluded for lack of follow-up creatinine after early ICU transfer, compared with included patients')
-table(pd.read_csv('eicu_excluded_compare.csv'), widths=[7, 6, 6, 2.5])
+e = pd.read_csv('eicu_excluded_compare.csv'); e['SMD'] = e.SMD.map(lambda v: f'{v:.2f}'.replace('-0.00', '0.00'))
+table(e, widths=[7, 6, 6, 2.5])
 note('Excluded patients were transferred out of the ICU within 24 hours and had no creatinine measured between 24 hours and 7 days, because eICU-CRD records '
      'laboratory values only during the ICU stay. Values are median (IQR) or %. SMD, standardised mean difference.')
 doc.add_page_break()
@@ -90,12 +91,17 @@ band = {'band:b_lt55': 'Per 1 h <55 vs 65-69 mmHg', 'band:b55_59': 'Per 1 h 55-5
         'band:b70_74': 'Per 1 h 70-74 vs 65-69 mmHg', 'band:b_ge75': 'Per 1 h ≥75 vs 65-69 mmHg'}
 d['group'] = d.group.ffill()
 d = d[~((d.group == 'threshold') & (d.analysis == 'Per 1 h MAP<65'))]  # duplicate of primary row
+x = pd.read_pickle('extra_s5.pkl')  # revision analyses (extra_s5.py), placed at the end of the sensitivity block
+x2 = pd.DataFrame({'group': 'sens', 'analysis': x.analysis, 'MIMIC-IV': x['MIMIC-IV'], 'eICU': x['eICU'], 'SICdb': x['SICdb'],
+                   'Pooled': x['Pooled'], 'I2 (%)': x['I2'].astype(float), 'pooled p': x['p']})
+last = d.index[d.group == 'sens'][-1]; pos = d.index.get_loc(last) + 1
+d = pd.concat([d.iloc[:pos], x2, d.iloc[pos:]], ignore_index=True)
 rows, bold = [], []
 for g, sub in d.groupby('group', sort=False):
     bold.append(len(rows)); rows.append([grp.get(g, g), '', '', '', '', '', ''])
     for r in sub.itertuples(index=False):
         lab = band.get(r.analysis, r.analysis).replace('|', ': ')
-        p = '' if pd.isna(r[7]) else (f'{float(r[7]):.2g}' if float(r[7]) >= 0.001 else '<0.001')
+        p = '' if pd.isna(r[7]) else (f'{float(r[7]):.3f}' if float(r[7]) >= 0.001 else '<0.001')
         i2 = '' if pd.isna(r[6]) else f'{float(r[6]):.0f}'
         rows.append([clean(lab)] + ['' if pd.isna(x) else x for x in r[2:6]] + [i2, p])
 T = pd.DataFrame(rows, columns=['Analysis', 'MIMIC-IV OR (95% CI)', 'eICU-CRD OR (95% CI)', 'SICdb OR (95% CI)', 'Pooled OR (95% CI)', 'I², %', 'Pooled P'])
@@ -113,8 +119,8 @@ w = pd.read_csv('msm_weight_diag.csv')
 w['database'] = w.database.replace({'eICU': 'eICU-CRD'}); w['truncation'] = w.truncation.replace({'none': 'None', '1-99': '1st-99th percentile (primary)', '5-95': '5th-95th percentile'})
 w = w.rename(columns={'database': 'Database', 'truncation': 'Truncation', 'mean_w': 'Mean weight', 'max_w': 'Maximum weight', 'ESS': 'Effective sample size',
                       'ESS_pct': 'ESS, % of cohort', 'OR': 'OR per 6-h interval (95% CI)'})
-for c in ['Mean weight', 'Maximum weight', 'ESS, % of cohort']:
-    w[c] = w[c].map(lambda v: '' if pd.isna(v) else f'{v:g}')
+for c, fmt in [('Mean weight', '{:.2f}'), ('Maximum weight', '{:.1f}'), ('ESS, % of cohort', '{:.1f}')]:
+    w[c] = w[c].map(lambda v, fmt=fmt: '' if pd.isna(v) else fmt.format(v))
 w['Effective sample size'] = w['Effective sample size'].map(lambda v: '' if pd.isna(v) else f'{v:.0f}')
 table(w, widths=[3, 5, 2.5, 2.5, 3, 2.5, 5])
 note('Cumulative stabilised weights per patient (primary specification: 6-hour intervals, MAP <65 mmHg). Effective sample size = (sum of weights)^2 / sum of squared weights. '
@@ -141,7 +147,8 @@ doc.add_paragraph()
 title('Weight diagnostics and covariate balance (primary specification: 6-hour intervals, MAP <65 mmHg)')
 table(pd.DataFrame(diag, columns=['Database', 'Mean SW', 'SD of SW', '99th percentile SW', 'Maximum SW', 'MAP prior 6 h', 'Heart rate prior 6 h',
                                   'Vasoactive prior 6 h', 'Last lactate', 'Last haemoglobin']), size=8)
-note('Odds ratios are per 6-hour interval with any hour of mean MAP below the threshold (3-hour intervals: per 3-hour interval), or for the number of hypotensive '
+note('Estimates for MAP <55 mmHg by number of hypotensive intervals are unstable because of sparse data. '
+     'Odds ratios are per 6-hour interval with any hour of mean MAP below the threshold (3-hour intervals: per 3-hour interval), or for the number of hypotensive '
      'intervals versus none. Stabilised weights (SW) were truncated at the 1st and 99th percentiles; untruncated values are shown. Balance columns show absolute '
      'standardised mean differences unweighted / weighted, within strata of prior exposure. IPTW, inverse probability of treatment weighting; MSM, marginal structural model.')
 doc.add_page_break()
@@ -150,6 +157,6 @@ doc.add_page_break()
 title('Figure S1. Directed acyclic graph of the assumed relations between exposure, outcome and covariates')
 doc.add_picture('Figure_S1_DAG.png', width=Cm(22))
 note('Post-exposure variables (vasoactive support, lactate, haemoglobin) may act as both confounders and mediators: the primary model adjusts for them, the '
-     'pre-exposure model does not, and the marginal structural model handles them as time-varying confounders. Dashed boxes and arrows denote unmeasured factors.')
+     'pre-exposure model does not, and the marginal structural model handles them as time-varying confounders. Dashed boxes and arrows denote factors not measured in all databases; central venous pressure was measured and analysed only in MIMIC-IV.')
 
 doc.save('Additional_file_1.docx'); print('ok')
