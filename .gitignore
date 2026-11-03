@@ -1,0 +1,14 @@
+# No patient-level data may be shared (PhysioNet data use agreements)
+*.pkl
+*.csv
+*.csv.gz
+*.xlsx
+*.parquet
+sicdb/
+data/
+# generated outputs
+*.png
+*.pdf
+*.docx
+__pycache__/
+.env
