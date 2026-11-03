@@ -42,7 +42,7 @@ def clean(s):
 
 p = doc.add_paragraph(); r = p.add_run('Additional file 1'); r.bold = True; r.font.size = Pt(14)
 doc.add_paragraph('Early postoperative hypotension and acute kidney injury after cardiac surgery: an international three-database cohort study. '
-                  'Supplementary Tables S1-S6.')
+                  'Supplementary Tables S1-S9 and Figure S1.')
 
 # ---- S1 definitions
 title('Table S1. Variable definitions and source fields in each database')
@@ -138,11 +138,54 @@ S6 = pd.DataFrame([
     ['MSM restricted to patients with every 6-hour interval monitored', '14415 patients', 'Pooled OR per 6-h interval 1.09 (1.05-1.13); I² 0%. 1 vs 0 intervals 1.14 (0.99-1.31); 2 vs 0 1.21 (1.04-1.41); 3-4 vs 0 1.34 (1.17-1.54)'],
     ['MIMIC-IV: hours with mean perfusion pressure (MAP minus central venous pressure) <60 mmHg', '7597 patients with >=6 paired hourly MAP and CVP values; 1701 events', 'OR per 1 h 1.05 (1.03-1.06)'],
     ['MIMIC-IV: primary model additionally adjusted for mean central venous pressure', '7597 patients', 'OR per 1 h MAP <65 1.03 (1.02-1.05); mean CVP OR 1.08 per mmHg (1.06-1.10)'],
+    ['Model adjusted for pre-exposure covariates only (no vasoactive agents, lactate or haemoglobin from 0-24 h)', '15075 patients', 'Pooled OR per 1 h MAP <65 1.04 (1.03-1.05); I² 25%'],
+    ['Excluding MIMIC-IV patients whose ICU admission was not on the day of surgery or the following day', '14635 patients (440 excluded: 428 with ICU admission before surgery, 12 with a gap >1 day)', 'Pooled OR per 1 h MAP <65 1.03 (1.02-1.04); I² 0%'],
     ['6-hour intervals without MAP recordings: MIMIC-IV', '494 patients (6.2%)', '506 of 31968 intervals (1.6%): 478 during the ICU stay (charting gaps), 28 after ICU transfer'],
     ['6-hour intervals without MAP recordings: eICU-CRD', '161 patients (3.0%)', '192 of 21736 intervals (0.9%): 89 during the ICU stay, 103 after ICU transfer'],
     ['6-hour intervals without MAP recordings: SICdb', '5 patients (0.3%)', '8 of 6596 intervals (0.1%): 4 during the ICU stay, 4 after ICU transfer'],
 ], columns=['Analysis', 'Population', 'Result'])
 table(S6, widths=[10, 5, 10.5])
 note('MSM, marginal structural model; RRT, renal replacement therapy.')
+
+
+# ---- S7 eICU excluded early transfers
+doc.add_page_break()
+title('Table S7. eICU-CRD patients excluded for lack of follow-up creatinine after early ICU transfer, compared with included patients')
+table(pd.read_csv('eicu_excluded_compare.csv'), widths=[7, 6, 6, 2.5])
+note('Excluded patients were transferred out of the ICU within 24 hours and had no creatinine measured between 24 hours and 7 days, because eICU-CRD records '
+     'laboratory values only during the ICU stay. Values are median (IQR) or %. SMD, standardised mean difference.')
+
+# ---- S8 absolute risks (g-computation)
+doc.add_page_break()
+title('Table S8. Standardised risks of AKI and risk differences by hours with MAP <65 mmHg (g-computation)')
+g = pd.read_csv('gcomp_results.csv')
+g['database'] = g.database.replace({'eICU': 'eICU-CRD'})
+g = g.rename(columns={'database': 'Database', 'hours': 'Hours with MAP <65 mmHg', 'risk': 'Standardised AKI risk, % (95% CI)',
+                      'risk_difference': 'Risk difference vs 0 h, percentage points (95% CI)'}).drop(columns=['n_boot'])
+table(g, widths=[5, 4, 6, 7.5])
+note('Predicted risks from the primary model (same covariates) were averaged over all patients with the exposure set to each value. 95% CIs from 1000 bootstrap '
+     'samples (hospital-clustered in eICU-CRD). Combined estimates use a one-stage model with database fixed effects standardised to the combined cohort; '
+     'database-specific risks differ mainly because baseline AKI incidence differed between databases.')
+
+# ---- S9 MSM weight diagnostics
+doc.add_page_break()
+title('Table S9. Marginal structural model: weight truncation and effective sample size')
+w = pd.read_csv('msm_weight_diag.csv')
+w['database'] = w.database.replace({'eICU': 'eICU-CRD'}); w['truncation'] = w.truncation.replace({'none': 'None', '1-99': '1st-99th percentile (primary)', '5-95': '5th-95th percentile'})
+w = w.rename(columns={'database': 'Database', 'truncation': 'Truncation', 'mean_w': 'Mean weight', 'max_w': 'Maximum weight', 'ESS': 'Effective sample size',
+                      'ESS_pct': 'ESS, % of cohort', 'OR': 'OR per 6-h interval (95% CI)'})
+for c in ['Mean weight', 'Maximum weight', 'ESS, % of cohort']:
+    w[c] = w[c].map(lambda v: '' if pd.isna(v) else f'{v:g}')
+w['Effective sample size'] = w['Effective sample size'].map(lambda v: '' if pd.isna(v) else f'{v:.0f}')
+table(w, widths=[3, 5, 2.5, 2.5, 3, 2.5, 5])
+note('Cumulative stabilised weights per patient (primary specification: 6-hour intervals, MAP <65 mmHg). Effective sample size = (sum of weights)^2 / sum of squared weights. '
+     'Pooled rows: random-effects estimates across databases.')
+
+# ---- Figure S1 DAG
+doc.add_page_break()
+title('Figure S1. Directed acyclic graph of the assumed relations between exposure, outcome and covariates')
+doc.add_picture('Figure_S1_DAG.png', width=Cm(22))
+note('Post-exposure variables (vasoactive support, lactate, haemoglobin) may act as both confounders and mediators: the primary model adjusts for them, the '
+     'pre-exposure model does not, and the marginal structural model handles them as time-varying confounders. Dashed boxes and arrows denote unmeasured factors.')
 
 doc.save('Additional_file_1.docx'); print('ok')

@@ -36,7 +36,8 @@ Run the scripts from the `analysis/` folder in this order. Intermediate files ar
 | 6 | `sic_minute_final.py`, `supp_tables.py` | SICdb minute-level analysis; supplementary definitions and missing-data tables |
 | 7 | `tv_extract.py`, `msm.py`, `figure5.py` | Time-varying covariates, marginal structural models (IPTW), Figure 5 |
 | 8 | `cr_density.py`, `revision_checks.py` | Creatinine measurement density, RRT, Hartung-Knapp, central venous pressure and other revision analyses |
-| 9 | `make_addfile1.py` | Additional file 1 (supplementary tables) |
+| 9 | `gcomp.py`, `msm_weights.py`, `round5_checks.py`, `dag.py` | Absolute risks (g-computation with bootstrap), MSM truncation and effective sample size, pre-exposure model, eICU-CRD excluded patients, MIMIC-IV surgery timing, DAG (Figure S1) |
+| 10 | `make_addfile1.py` | Additional file 1 (supplementary tables S1-S9, Figure S1) |
 
 Main methods: KDIGO creatinine-defined AKI 24 h to 7 days after ICU admission in a 24-hour landmark cohort; multivariable logistic regression per database pooled by DerSimonian-Laird random-effects meta-analysis (with Hartung-Knapp-Sidik-Jonkman and one-stage sensitivity analyses); marginal structural models with stabilised inverse probability of treatment weights for time-varying confounding.
 
