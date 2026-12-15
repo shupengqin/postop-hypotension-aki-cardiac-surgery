@@ -35,7 +35,7 @@ for i, (lab, key) in enumerate(specs):
         ax.errorbar(i + (off - 0.5) * 0.17 + 0.17 * 1.5 - 0.17 * 1.5 + 0.085 + (0.17 if key2 == 'unweighted' else 0), np.exp(b),
                     yerr=[[np.exp(b) - np.exp(b - 1.96 * se)], [np.exp(b + 1.96 * se) - np.exp(b)]], fmt=mk, color='#222222', mfc=fc, ms=5, capsize=1.8, lw=1.1)
 ax.axhline(1, color='grey', ls='--', lw=.7); ax.set_xticks(range(3)); ax.set_xticklabels([s[0] for s in specs])
-ax.set_ylabel('OR per 6-h interval with hypotension'); ax.set_title('MSM: per-interval effect'); tag(ax, 'A', x=-0.3)
+ax.set_ylabel('OR per 6-h interval with hypotension'); ax.set_title('MSM: per-interval association'); tag(ax, 'A', x=-0.3)
 ax.legend(handles=[Line2D([], [], marker='o', ls='', color=COL[d], label=f'{LAB[d]} (MSM)') for d in DBS] +
           [Line2D([], [], marker='D', ls='', color='#222222', label='Pooled MSM-IPTW'),
            Line2D([], [], marker='s', ls='', color='#222222', mfc='white', label='Pooled, baseline-adjusted only')],

@@ -38,8 +38,8 @@ def arrow(x0, y0, x1, y1):
 
 tag(ax, 'A', x=0.005, y=0.955)
 cx = {'MIMIC-IV': 17, 'eICU': 50, 'SICdb': 83}
-reason = ['Other cardiac surgery', 'End-stage kidney disease', 'No/≥4 mg/dL baseline creatinine', '<6 hourly MAP values (0-24 h)', 'No creatinine 24 h-7 d']
-sub = {'MIMIC-IV': 'US, single centre, 2008-2022', 'eICU': 'US, 208 hospitals, 2014-2015', 'SICdb': 'Austria, single centre, 2013-2021'}
+reason = ['Other cardiac surgery', 'End-stage kidney disease', 'Missing or ≥4 mg/dL baseline creatinine', '<6 hourly MAP values (0-24 h)', 'No creatinine 24 h-7 d']
+sub = {'MIMIC-IV': 'US, single centre, 2008-2022', 'eICU': 'US, 72 contributing hospitals, 2014-2015', 'SICdb': 'Austria, single centre, 2013-2021'}
 for db, x in cx.items():
     f = dict(flow[db]); vals = [v for _, v in flow[db]]
     box(x, 95, 30, 5, f'{LAB[db]}', COL[db], ec=COL[db], bold=True, fs=8.5, color='white')
@@ -71,7 +71,8 @@ for x, l in [(-48, 'Up to 7 days\nbefore ICU'), (0, 'ICU admission\nafter surger
     bx.plot([x, x], [3.6, 6.4], color='#333333', lw=1); bx.text(x, 2.6, l, ha='center', va='top', fontsize=7)
 bx.text(-24, 7.0, 'Baseline creatinine\n(pre-operative; else first\nvalue within 6 h)', ha='center', fontsize=6.8, va='bottom')
 bx.text(12, 7.0, 'Exposure window\nhourly MAP; hours\nbelow 55-75 mmHg', ha='center', fontsize=6.8, va='bottom', color='#9A5B00', fontweight='bold')
-bx.text(96, 7.0, 'Outcome window: KDIGO creatinine AKI (24 h-7 d)\nSecondary: AKI stage 2-3, any AKI 0-7 d, hospital death', ha='center', fontsize=6.8, va='bottom', color='#1F4E8C', fontweight='bold')
+bx.text(96, 7.0, 'Primary outcome window: KDIGO creatinine AKI (24 h-7 d)\nalso AKI stage 2-3 (24 h-7 d)', ha='center', fontsize=6.8, va='bottom', color='#1F4E8C', fontweight='bold')
+bx.text(96, 0.9, 'Any AKI 0-7 d and hospital death: eligible cohort, not limited to this window', ha='center', fontsize=6.3, color='#1F4E8C', style='italic')
 bx.text(57, -0.6, 'Covariates: age, sex, weight, surgery type, baseline creatinine, diabetes, CKD, hypertension,\nvasoactive agents (0-24 h), maximum lactate and minimum haemoglobin (0-24 h)',
         ha='center', fontsize=6.3, color='#555555')
 save(fig, 'Figure_1')

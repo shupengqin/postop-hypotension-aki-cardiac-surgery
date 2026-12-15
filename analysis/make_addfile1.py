@@ -41,7 +41,7 @@ def clean(s):
 
 
 p = doc.add_paragraph(); r = p.add_run('Additional file 1'); r.bold = True; r.font.size = Pt(14)
-doc.add_paragraph('Early postoperative hypotension and acute kidney injury after cardiac surgery: an international three-database cohort study. '
+doc.add_paragraph('Early postoperative hypotension burden and acute kidney injury after cardiac surgery: an international multicentre cohort study. '
                   'Supplementary Tables S1-S7 and Figure S1.')
 
 # ---- S1 definitions
