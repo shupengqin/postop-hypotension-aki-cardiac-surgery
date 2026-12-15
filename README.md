@@ -1,6 +1,6 @@
 # Early postoperative hypotension and AKI after cardiac surgery
 
-Analysis code for the study *"Early postoperative hypotension and acute kidney injury after cardiac surgery: an international three-database cohort study"* (submitted to *Journal of Intensive Care*).
+Analysis code for the study *"Early postoperative hypotension burden and acute kidney injury after cardiac surgery: an international multicentre cohort study"* (submitted to *Critical Care*).
 
 The study uses three PhysioNet databases: MIMIC-IV v3.1, eICU-CRD v2.0 and SICdb v1.0.8. **No data are included in this repository.** Access requires credentialed PhysioNet accounts and signed data use agreements:
 
