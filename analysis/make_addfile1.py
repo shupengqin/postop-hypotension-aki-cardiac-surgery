@@ -67,8 +67,8 @@ doc.add_page_break()
 title('Table S3. eICU-CRD patients excluded for lack of follow-up creatinine after early ICU transfer, compared with included patients')
 e = pd.read_csv('eicu_excluded_compare.csv'); e['SMD'] = e.SMD.map(lambda v: f'{v:.2f}'.replace('-0.00', '0.00'))
 table(e, widths=[7, 6, 6, 2.5])
-note('Excluded patients were transferred out of the ICU within 24 hours and had no creatinine measured between 24 hours and 7 days, because eICU-CRD records '
-     'laboratory values only during the ICU stay. Values are median (IQR) or %. SMD, standardised mean difference.')
+note('Excluded patients were transferred out of the ICU within 24 hours and had no creatinine measured between 24 hours and 7 days, because eICU-CRD captures '
+     'laboratory values after ICU discharge for some patients only. Values are median (IQR) or %. SMD, standardised mean difference.')
 doc.add_page_break()
 
 # ---- S3 SICdb minute data

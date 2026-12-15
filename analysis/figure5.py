@@ -71,15 +71,15 @@ ax.legend(handles=[Line2D([], [], marker='o', ls='', mfc='white', mec='grey', la
 
 # D: sensitivity of MSM estimate
 ax = fig.add_subplot(gs[1, 1])
-rows = [('Primary (6-h intervals)', 'Primary: 6-h intervals, MAP<65', 1), ('3-h intervals*', '3-h intervals, MAP<65', 2),
+rows = [('Primary (6-h intervals)', 'Primary: 6-h intervals, MAP<65', 1), ('3-h intervals*', '3-h intervals, MAP<65', 1),
         ('≥20 monitored hours', '6-h intervals, MAP<65, >=20 monitored h', 1)]
 for i, (lab, key, scale) in enumerate(rows[::-1]):
     res = R[key]; b, se = meta([r['msm_b'] for r in res], [r['msm_se'] for r in res]); b, se = b * scale, se * scale
     ax.errorbar(np.exp(b), i, xerr=[[np.exp(b) - np.exp(b - 1.96 * se)], [np.exp(b + 1.96 * se) - np.exp(b)]], fmt='D', color='#222222', ms=5, capsize=2)
     ax.text(0.70, i + 0.22, f'{np.exp(b):.2f} ({np.exp(b-1.96*se):.2f}-{np.exp(b+1.96*se):.2f})', transform=ax.get_yaxis_transform(), va='center', fontsize=6.6)
 ax.axvline(1, color='grey', ls='--', lw=.7); ax.set_yticks(range(len(rows))); ax.set_yticklabels([r[0] for r in rows[::-1]])
-ax.set_xlabel('Pooled OR per 6 h with MAP <65 mmHg'); ax.set_title('MSM sensitivity analyses'); tag(ax, 'D', x=-0.75)
+ax.set_xlabel('Pooled OR per interval with MAP <65 mmHg'); ax.set_title('MSM sensitivity analyses'); tag(ax, 'D', x=-0.75)
 ax.set_xlim(0.95, 1.25); ax.set_ylim(-0.6, len(rows) - 0.4)
-fig.text(0.55, 0.02, '*3-h interval estimate rescaled to 6 h (OR squared) for comparability.', fontsize=6.3, color='#555555')
+fig.text(0.53, 0.02, '*Per 3-hour interval (not rescaled); other rows per 6-hour interval.', fontsize=6.3, color='#555555')
 fig.savefig('Figure_5.pdf'); fig.savefig('Figure_5.png', dpi=300)
 print('ok')
